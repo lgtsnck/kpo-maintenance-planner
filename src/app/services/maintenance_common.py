@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from app.domain.enums import EmployeeRole, TaskStatus
-from app.domain.errors import DomainError, NotFoundError
+from app.domain.errors import DomainError, ForbiddenError, NotFoundError
 from app.domain.maintenance import Employee, StatusHistory
 from app.domain.maintenance_ports import RepositoryFactory
 from app.domain.task import MaintenanceTask
@@ -20,7 +20,7 @@ def required[T](value: T | None, message: str) -> T:
 def require_role(repositories: RepositoryFactory, employee_id: int, role: EmployeeRole) -> Employee:
     employee = required(repositories.employees().get(employee_id), "Сотрудник не найден")
     if employee.role is not role:
-        raise DomainError(f"Операция доступна только сотруднику с ролью {role}")
+        raise ForbiddenError(f"Операция доступна только сотруднику с ролью {role}")
     return employee
 
 

@@ -1,10 +1,10 @@
-"""Фасад прикладных сценариев для будущего HTTP API и тестовых клиентов."""
+"""Фасад прикладных сценариев для HTTP API и тестовых клиентов."""
 
 from datetime import datetime
 
 from app.domain.enums import ApprovalDecision
 from app.domain.maintenance import Approval, ITSystem, MaintenanceWindow, StatusHistory
-from app.domain.maintenance_ports import TaskPage, UnitOfWorkFactory
+from app.domain.maintenance_ports import Page, TaskPage, UnitOfWorkFactory
 from app.domain.task import MaintenanceTask
 from app.services.approval import ApprovalService
 from app.services.execution import ExecutionService
@@ -66,6 +66,9 @@ class MaintenanceFacade:
     def list_tasks(self, employee_id: int, limit: int = 50, offset: int = 0) -> TaskPage:
         return self._queries.list_tasks(employee_id, limit, offset)
 
+    def get_task(self, employee_id: int, task_id: int) -> MaintenanceTask:
+        return self._queries.get_task(employee_id, task_id)
+
     def status_history(self, employee_id: int, task_id: int) -> list[StatusHistory]:
         return self._queries.status_history(employee_id, task_id)
 
@@ -77,6 +80,19 @@ class MaintenanceFacade:
 
     def list_windows(self) -> list[MaintenanceWindow]:
         return self._queries.list_windows()
+
+    def list_windows_page(self, limit: int = 50, offset: int = 0) -> Page[MaintenanceWindow]:
+        return self._queries.list_windows_page(limit, offset)
+
+    def status_history_page(
+        self, employee_id: int, task_id: int, limit: int = 50, offset: int = 0
+    ) -> Page[StatusHistory]:
+        return self._queries.status_history_page(employee_id, task_id, limit, offset)
+
+    def approval_history_page(
+        self, employee_id: int, task_id: int, limit: int = 50, offset: int = 0
+    ) -> Page[Approval]:
+        return self._queries.approval_history_page(employee_id, task_id, limit, offset)
 
 
 def create_maintenance_facade(factory: UnitOfWorkFactory) -> MaintenanceFacade:

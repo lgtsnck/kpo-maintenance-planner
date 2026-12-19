@@ -39,6 +39,7 @@ from app.domain.maintenance_ports import (
     ApprovalRepository,
     EmployeeRepository,
     HistoryRepository,
+    Page,
     SystemRepository,
     TaskPage,
     TaskRepository,
@@ -116,6 +117,12 @@ class SqlRepository[R: Base, E]:
     def _many(self, statement: Select[R]) -> list[E]:
         return [self._from_row(row) for row in self._session.scalars(statement)]
 
+    def _page(self, statement: Select[R], count: Select[int], limit: int, offset: int) -> Page[E]:
+        require_page(limit, offset, "Некорректные параметры пагинации")
+        total = self._session.execute(count).scalar_one()
+        rows = self._many(statement.limit(limit).offset(offset))
+        return Page(tuple(rows), total, limit, offset)
+
 
 class SqlSystemRepository(SqlRepository[ITSystemRow, ITSystem]):
     def __init__(self, session: Session) -> None:
@@ -171,6 +178,11 @@ class SqlWindowRepository(SqlRepository[MaintenanceWindowRow, MaintenanceWindow]
     def list_all(self) -> list[MaintenanceWindow]:
         return self._many(select(MaintenanceWindowRow).order_by(MaintenanceWindowRow.id))
 
+    def list_page(self, limit: int, offset: int) -> Page[MaintenanceWindow]:
+        statement = select(MaintenanceWindowRow).order_by(MaintenanceWindowRow.id)
+        count = select(func.count()).select_from(MaintenanceWindowRow)
+        return self._page(statement, count, limit, offset)
+
 
 class SqlTaskRepository(SqlRepository[MaintenanceTaskRow, MaintenanceTask]):
     def __init__(self, session: Session) -> None:
@@ -192,16 +204,14 @@ class SqlTaskRepository(SqlRepository[MaintenanceTaskRow, MaintenanceTask]):
         self._session.flush()
 
     def list_page(self, limit: int, offset: int, engineer_id: int | None = None) -> TaskPage:
-        require_page(limit, offset, "Некорректные параметры пагинации")
         statement = select(MaintenanceTaskRow)
         count = select(func.count()).select_from(MaintenanceTaskRow)
         if engineer_id is not None:
             predicate = MaintenanceTaskRow.engineer_id == engineer_id
             statement = statement.where(predicate)
             count = count.where(predicate)
-        total = self._session.execute(count).scalar_one()
-        ordered_page = statement.order_by(MaintenanceTaskRow.id).limit(limit).offset(offset)
-        return TaskPage(tuple(self._many(ordered_page)), total, limit, offset)
+        page = self._page(statement.order_by(MaintenanceTaskRow.id), count, limit, offset)
+        return TaskPage(page.items, page.total, page.limit, page.offset)
 
 
 class SqlApprovalRepository(SqlRepository[ApprovalRow, Approval]):
@@ -216,6 +226,12 @@ class SqlApprovalRepository(SqlRepository[ApprovalRow, Approval]):
             select(ApprovalRow).where(ApprovalRow.task_id == task_id).order_by(ApprovalRow.id)
         )
         return self._many(statement)
+
+    def for_task_page(self, task_id: int, limit: int, offset: int) -> Page[Approval]:
+        predicate = ApprovalRow.task_id == task_id
+        statement = select(ApprovalRow).where(predicate).order_by(ApprovalRow.id)
+        count = select(func.count()).select_from(ApprovalRow).where(predicate)
+        return self._page(statement, count, limit, offset)
 
 
 class SqlHistoryRepository(SqlRepository[StatusHistoryRow, StatusHistory]):
@@ -232,6 +248,12 @@ class SqlHistoryRepository(SqlRepository[StatusHistoryRow, StatusHistory]):
             .order_by(StatusHistoryRow.id)
         )
         return self._many(statement)
+
+    def for_task_page(self, task_id: int, limit: int, offset: int) -> Page[StatusHistory]:
+        predicate = StatusHistoryRow.task_id == task_id
+        statement = select(StatusHistoryRow).where(predicate).order_by(StatusHistoryRow.id)
+        count = select(func.count()).select_from(StatusHistoryRow).where(predicate)
+        return self._page(statement, count, limit, offset)
 
 
 class SqlRepositoryFactory:

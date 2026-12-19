@@ -11,6 +11,14 @@ from app.domain.task import MaintenanceTask
 
 
 @dataclass(frozen=True, slots=True)
+class Page[T]:
+    items: tuple[T, ...]
+    total: int
+    limit: int
+    offset: int
+
+
+@dataclass(frozen=True, slots=True)
 class TaskPage:
     items: tuple[MaintenanceTask, ...]
     total: int
@@ -34,6 +42,7 @@ class WindowRepository(Protocol):
     def get(self, window_id: int) -> MaintenanceWindow | None: ...
     def for_system(self, system_id: int) -> list[MaintenanceWindow]: ...
     def list_all(self) -> list[MaintenanceWindow]: ...
+    def list_page(self, limit: int, offset: int) -> Page[MaintenanceWindow]: ...
 
 
 class TaskRepository(Protocol):
@@ -46,11 +55,13 @@ class TaskRepository(Protocol):
 class ApprovalRepository(Protocol):
     def add(self, approval: Approval) -> Approval: ...
     def for_task(self, task_id: int) -> list[Approval]: ...
+    def for_task_page(self, task_id: int, limit: int, offset: int) -> Page[Approval]: ...
 
 
 class HistoryRepository(Protocol):
     def add(self, history: StatusHistory) -> StatusHistory: ...
     def for_task(self, task_id: int) -> list[StatusHistory]: ...
+    def for_task_page(self, task_id: int, limit: int, offset: int) -> Page[StatusHistory]: ...
 
 
 class RepositoryFactory(Protocol):

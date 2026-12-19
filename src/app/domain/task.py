@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from app.domain.enums import EmployeeRole, TaskStatus
-from app.domain.errors import DomainError
+from app.domain.errors import DomainError, ForbiddenError
 from app.domain.maintenance import Employee, MaintenanceWindow
 from app.domain.task_states import DraftState, MaintenanceTaskState, state_for_status
 from app.domain.validation import require_text, to_utc
@@ -175,4 +175,4 @@ class MaintenanceTask:
             or engineer.id is None
             or engineer.id != self.engineer_id
         ):
-            raise DomainError("Выполнять работу может только назначенный инженер")
+            raise ForbiddenError("Выполнять работу может только назначенный инженер")

@@ -1,11 +1,9 @@
-"""Точка сборки приложения.
-
-Запуск для разработки: uv run uvicorn app.api.main:app --reload
-"""
+"""Точка сборки приложения планировщика обслуживания."""
 
 from fastapi import FastAPI
 
-from app.api.routes import health, notes
+from app.api.problems import install_problem_handlers, problem_responses
+from app.api.routes import health, systems, tasks, windows
 from app.config import Settings
 from app.db.session import make_engine, make_session_factory
 
@@ -13,12 +11,22 @@ from app.db.session import make_engine, make_session_factory
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     engine = make_engine(settings.database_url)
-
-    app = FastAPI(title="Курсовой проект", version="0.1.0")
+    app = FastAPI(
+        title="Планировщик обслуживания ИТ-систем",
+        version="0.1.0",
+        description=(
+            "Учебный HTTP API. Идентификатор сотрудника служит для демонстрации ролей, "
+            "а не для аутентификации. Только для работы с вымышленными данными."
+        ),
+        responses=problem_responses(500),
+    )
     app.state.engine = engine
     app.state.session_factory = make_session_factory(engine)
+    install_problem_handlers(app)
     app.include_router(health.router)
-    app.include_router(notes.router)
+    app.include_router(systems.router)
+    app.include_router(windows.router)
+    app.include_router(tasks.router)
     return app
 
 

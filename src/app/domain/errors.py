@@ -11,3 +11,7 @@ class NotFoundError(DomainError):
 
 class ConflictError(DomainError):
     """Операция конфликтует с текущим состоянием (дубликат, занятый слот и т. п.)."""
+
+
+class ForbiddenError(DomainError):
+    """Сотруднику не разрешено выполнить операцию."""

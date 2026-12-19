@@ -13,6 +13,7 @@ from app.domain.maintenance_ports import (
     ApprovalRepository,
     EmployeeRepository,
     HistoryRepository,
+    Page,
     SystemRepository,
     TaskPage,
     TaskRepository,
@@ -65,6 +66,11 @@ class MemoryRepository[T: Identified]:
         return [deepcopy(self._data.items[key]) for key in sorted(self._data.items)]
 
 
+def _paginate[T](items: list[T], limit: int, offset: int) -> Page[T]:
+    require_page(limit, offset, "Некорректные параметры пагинации")
+    return Page(tuple(items[offset : offset + limit]), len(items), limit, offset)
+
+
 class InMemorySystemRepository(MemoryRepository[ITSystem]):
     def __init__(self, data: TableData[ITSystem]) -> None:
         super().__init__(data, lambda entity, key: replace(entity, id=key))
@@ -87,6 +93,9 @@ class InMemoryWindowRepository(MemoryRepository[MaintenanceWindow]):
 
     def list_all(self) -> list[MaintenanceWindow]:
         return self._all()
+
+    def list_page(self, limit: int, offset: int) -> Page[MaintenanceWindow]:
+        return _paginate(self._all(), limit, offset)
 
 
 class InMemoryTaskRepository(MemoryRepository[MaintenanceTask]):
@@ -113,6 +122,9 @@ class InMemoryApprovalRepository(MemoryRepository[Approval]):
     def for_task(self, task_id: int) -> list[Approval]:
         return [approval for approval in self._all() if approval.task_id == task_id]
 
+    def for_task_page(self, task_id: int, limit: int, offset: int) -> Page[Approval]:
+        return _paginate(self.for_task(task_id), limit, offset)
+
 
 class InMemoryHistoryRepository(MemoryRepository[StatusHistory]):
     def __init__(self, data: TableData[StatusHistory]) -> None:
@@ -120,6 +132,9 @@ class InMemoryHistoryRepository(MemoryRepository[StatusHistory]):
 
     def for_task(self, task_id: int) -> list[StatusHistory]:
         return [history for history in self._all() if history.task_id == task_id]
+
+    def for_task_page(self, task_id: int, limit: int, offset: int) -> Page[StatusHistory]:
+        return _paginate(self.for_task(task_id), limit, offset)
 
 
 class InMemoryRepositoryFactory:

@@ -10,15 +10,18 @@ from fastapi.testclient import TestClient
 from app.api.main import create_app
 from app.config import Settings
 from app.db.base import Base
+from app.db.seed import seed_demo_employees
 
 
 @pytest.fixture
 def app(tmp_path: Path) -> Iterator[FastAPI]:
     application = create_app(Settings(database_url=f"sqlite:///{tmp_path / 'test.db'}"))
-    # В тестах схему создаём напрямую; миграции проверяет грейдер.
     Base.metadata.create_all(application.state.engine)
-    yield application
-    application.state.engine.dispose()  # закрыть соединения, иначе ResourceWarning
+    seed_demo_employees(application.state.session_factory)
+    try:
+        yield application
+    finally:
+        application.state.engine.dispose()
 
 
 @pytest.fixture
