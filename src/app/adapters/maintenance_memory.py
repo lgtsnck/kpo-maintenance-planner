@@ -90,22 +90,9 @@ class InMemoryWindowRepository(MemoryRepository[MaintenanceWindow]):
         return self._all()
 
 
-def _task_with_id(task: MaintenanceTask, key: int) -> MaintenanceTask:
-    return MaintenanceTask.restore(
-        id=key,
-        window_id=task.window_id,
-        title=task.title,
-        status=task.get_status(),
-        engineer_id=task.engineer_id,
-        started_at=task.started_at,
-        finished_at=task.finished_at,
-        result_description=task.result_description,
-    )
-
-
 class InMemoryTaskRepository(MemoryRepository[MaintenanceTask]):
     def __init__(self, data: TableData[MaintenanceTask]) -> None:
-        super().__init__(data, _task_with_id)
+        super().__init__(data, MaintenanceTask.with_id)
 
     def save(self, task: MaintenanceTask) -> None:
         if task.id is None or task.id not in self._data.items:

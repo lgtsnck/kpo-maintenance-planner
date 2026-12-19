@@ -63,6 +63,19 @@ class MaintenanceTask:
         task._validate_restored_data()
         return task
 
+    def with_id(self, new_id: int) -> MaintenanceTask:
+        """Создаёт отдельный экземпляр работы с указанным идентификатором."""
+        return MaintenanceTask.restore(
+            id=new_id,
+            window_id=self.window_id,
+            title=self.title,
+            status=self.get_status(),
+            engineer_id=self.engineer_id,
+            started_at=self.started_at,
+            finished_at=self.finished_at,
+            result_description=self.result_description,
+        )
+
     def _validate_restored_data(self) -> None:
         status = self.get_status()
         if status is not TaskStatus.DRAFT and self.engineer_id is None:
