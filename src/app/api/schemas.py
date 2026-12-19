@@ -1,7 +1,7 @@
 """Схемы входных команд, представлений ресурсов и страниц API."""
 
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Self
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field
@@ -36,6 +36,14 @@ def _datetime_string(value: object) -> object:
     return value
 
 
+def _valid_utc_range(value: datetime) -> datetime:
+    try:
+        value.astimezone(UTC)
+    except (OverflowError, ValueError) as exc:
+        raise ValueError("Дата и время выходят за допустимый диапазон UTC") from exc
+    return value
+
+
 Id = Annotated[int, Field(strict=True, ge=1, le=MAX_ID)]
 Code = Annotated[str, Field(strict=True, min_length=1, max_length=64), AfterValidator(_valid_text)]
 Title = Annotated[
@@ -45,7 +53,9 @@ Description = Annotated[
     str, Field(strict=True, min_length=1, max_length=10_000), AfterValidator(_valid_text)
 ]
 Reason = Annotated[str, Field(strict=True, max_length=2000), AfterValidator(_valid_text)]
-Moment = Annotated[AwareDatetime, BeforeValidator(_datetime_string)]
+Moment = Annotated[
+    AwareDatetime, BeforeValidator(_datetime_string), AfterValidator(_valid_utc_range)
+]
 
 
 class Command(BaseModel):
@@ -213,20 +223,3 @@ class HistoryPageRead(PageMetadata):
             limit=page.limit,
             offset=page.offset,
         )
-
-
-# Шаблонные схемы нужны до удаления отключённого маршрутизатора notes.
-class NoteCreate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    title: str = Field(min_length=1, max_length=200)
-    text: str = Field(default="", max_length=10_000)
-
-
-class NoteRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    title: str
-    text: str
-    created_at: datetime

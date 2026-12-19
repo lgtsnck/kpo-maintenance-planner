@@ -11,7 +11,6 @@ from app.db.base import Base
 from app.db.mapping import (
     approval_from_row,
     approval_to_row,
-    as_utc,
     employee_from_row,
     employee_to_row,
     history_from_row,
@@ -30,7 +29,6 @@ from app.db.models import (
     ITSystemRow,
     MaintenanceTaskRow,
     MaintenanceWindowRow,
-    NoteRow,
     StatusHistoryRow,
 )
 from app.domain.errors import ConflictError, NotFoundError
@@ -45,7 +43,6 @@ from app.domain.maintenance_ports import (
     TaskRepository,
     WindowRepository,
 )
-from app.domain.notes import Note
 from app.domain.task import MaintenanceTask
 from app.domain.validation import require_page
 
@@ -60,31 +57,6 @@ def _is_duplicate_system_code(error: IntegrityError) -> bool:
         getattr(original, "sqlstate", None) == "23505"
         and getattr(diagnostic, "constraint_name", None) == "uq_it_systems_code"
     )
-
-
-def _note_from_row(row: NoteRow) -> Note:
-    return Note(id=row.id, title=row.title, text=row.text, created_at=as_utc(row.created_at))
-
-
-class SqlNoteRepository:
-    """Шаблонный репозиторий до переключения HTTP API на планировщик."""
-
-    def __init__(self, session: Session) -> None:
-        self._session = session
-
-    def add(self, note: Note) -> Note:
-        row = NoteRow(title=note.title, text=note.text, created_at=note.created_at)
-        self._session.add(row)
-        self._session.flush()
-        return _note_from_row(row)
-
-    def get(self, note_id: int) -> Note | None:
-        row = self._session.get(NoteRow, note_id)
-        return None if row is None else _note_from_row(row)
-
-    def list_all(self) -> list[Note]:
-        rows = self._session.scalars(select(NoteRow).order_by(NoteRow.id))
-        return [_note_from_row(row) for row in rows]
 
 
 class SqlRepository[R: Base, E]:

@@ -6,27 +6,18 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.repository import SqlNoteRepository
 from app.db.uow import SqlAlchemyUnitOfWorkFactory
 from app.services.facade import MaintenanceFacade, create_maintenance_facade
-from app.services.notes import NoteService
 
 
 def get_session(request: Request) -> Iterator[Session]:
-    # Для /health и отключённого шаблонного маршрутизатора.
+    # Сессия для /health.
     factory: sessionmaker[Session] = request.app.state.session_factory
     with factory.begin() as session:
         yield session
 
 
 SessionDep = Annotated[Session, Depends(get_session)]
-
-
-def get_note_service(session: SessionDep) -> NoteService:
-    return NoteService(SqlNoteRepository(session))
-
-
-NoteServiceDep = Annotated[NoteService, Depends(get_note_service)]
 
 
 def get_maintenance_facade(request: Request) -> MaintenanceFacade:
