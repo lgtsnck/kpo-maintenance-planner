@@ -12,7 +12,7 @@ from app.domain.validation import require_text, to_utc
 
 if TYPE_CHECKING:
     from app.domain.maintenance import Employee, MaintenanceWindow
-    from app.domain.task import MaintenanceTask
+    from app.domain.task import MaintenanceTask, TaskCompletion
 
 
 class MaintenanceTaskState(ABC):
@@ -48,7 +48,7 @@ class MaintenanceTaskState(ABC):
         raise self._forbidden("Начало выполнения")
 
     def finish(
-        self, task: MaintenanceTask, engineer: Employee, success: bool, description: str, at: datetime
+        self, task: MaintenanceTask, engineer: Employee, completion: TaskCompletion
     ) -> None:
         raise self._forbidden("Фиксация результата")
 
@@ -111,14 +111,14 @@ class InProgressState(MaintenanceTaskState):
         return TaskStatus.IN_PROGRESS
 
     def finish(
-        self, task: MaintenanceTask, engineer: Employee, success: bool, description: str, at: datetime
+        self, task: MaintenanceTask, engineer: Employee, completion: TaskCompletion
     ) -> None:
         task._require_assigned_engineer(engineer)
-        result = require_text(description, "Описание результата")
-        finished_at = to_utc(at)
+        result = require_text(completion.description, "Описание результата")
+        finished_at = to_utc(completion.at)
         if task.started_at is None or finished_at < task.started_at:
             raise DomainError("Окончание работы не может предшествовать её началу")
-        status = TaskStatus.COMPLETED if success else TaskStatus.FAILED
+        status = TaskStatus.COMPLETED if completion.success else TaskStatus.FAILED
         task._finished_at = finished_at
         task._result_description = result
         task._transition_to(TerminalState(status))

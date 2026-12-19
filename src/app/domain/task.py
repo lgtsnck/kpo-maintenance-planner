@@ -12,6 +12,15 @@ from app.domain.task_states import DraftState, MaintenanceTaskState, state_for_s
 from app.domain.validation import require_text, to_utc
 
 
+@dataclass(frozen=True, slots=True)
+class TaskCompletion:
+    """Исходные параметры завершения работы, проверяемые текущим состоянием."""
+
+    success: bool
+    description: str
+    at: datetime
+
+
 @dataclass(slots=True, init=False, eq=False)
 class MaintenanceTask:
     """Изменяемая сущность с контролируемыми бизнес-операциями."""
@@ -154,7 +163,8 @@ class MaintenanceTask:
         self._state.start(self, engineer, window, at)
 
     def finish(self, engineer: Employee, success: bool, description: str, at: datetime) -> None:
-        self._state.finish(self, engineer, success, description, at)
+        completion = TaskCompletion(success=success, description=description, at=at)
+        self._state.finish(self, engineer, completion)
 
     def _transition_to(self, state: MaintenanceTaskState) -> None:
         self._state = state
