@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check code style
+        run: uv run ruff check src tests migrations scripts
+
+      - name: Check formatting
+        run: uv run ruff format --check src tests migrations scripts
+
+      - name: Check static types
+        run: uv run mypy --strict src
+
+      - name: Run tests with coverage
+        run: uv run pytest --cov=src --cov-fail-under=70
