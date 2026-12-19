@@ -67,6 +67,10 @@ class MaintenanceTask:
         status = self.get_status()
         if status is not TaskStatus.DRAFT and self.engineer_id is None:
             raise DomainError("Для данного статуса требуется назначенный инженер")
+        self._validate_execution_fields(status)
+        self._validate_execution_chronology()
+
+    def _validate_execution_fields(self, status: TaskStatus) -> None:
         has_started = status in (TaskStatus.IN_PROGRESS, TaskStatus.COMPLETED, TaskStatus.FAILED)
         if has_started != (self.started_at is not None):
             raise DomainError("Время начала не соответствует статусу работы")
@@ -75,6 +79,8 @@ class MaintenanceTask:
             raise DomainError("Время окончания не соответствует статусу работы")
         if has_finished != (self.result_description is not None):
             raise DomainError("Описание результата не соответствует статусу работы")
+
+    def _validate_execution_chronology(self) -> None:
         if (
             self.started_at is not None
             and self.finished_at is not None
