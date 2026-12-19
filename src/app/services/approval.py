@@ -1,5 +1,6 @@
 """Принятие решения и атомарное сохранение истории (US-06)."""
 
+from collections.abc import Callable
 from datetime import datetime
 
 from app.domain.enums import ApprovalDecision, EmployeeRole
@@ -30,13 +31,17 @@ class ApprovalService:
             if not isinstance(decision, ApprovalDecision):
                 raise DomainError("Неизвестное решение согласующего")
             approval = Approval(task_id, employee_id, decision, at, reason)
-            if decision is ApprovalDecision.APPROVED:
-                task.approve()
-            elif decision is ApprovalDecision.REJECTED:
-                task.reject(approval.reason or "")
-            else:
-                task.return_for_revision(approval.reason or "")
+            self._apply_decision(task, approval)
             repos.approvals().add(approval)
             record_transition(repos, task, previous, employee_id, at)
             uow.commit()
             return task
+
+    @staticmethod
+    def _apply_decision(task: MaintenanceTask, approval: Approval) -> None:
+        handlers: dict[ApprovalDecision, Callable[[], None]] = {
+            ApprovalDecision.APPROVED: task.approve,
+            ApprovalDecision.REJECTED: lambda: task.reject(approval.reason or ""),
+            ApprovalDecision.RETURNED: lambda: task.return_for_revision(approval.reason or ""),
+        }
+        handlers[approval.decision]()
