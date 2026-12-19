@@ -169,9 +169,7 @@ def test_cannot_delete_referenced_system_or_employee(maintenance_engine: Engine)
         session.add(window)
         session.flush()
         session.add(
-            MaintenanceTaskRow(
-                id=1, window_id=1, title="Обновление", engineer_id=1, status="DRAFT"
-            )
+            MaintenanceTaskRow(id=1, window_id=1, title="Обновление", engineer_id=1, status="DRAFT")
         )
         session.commit()
 

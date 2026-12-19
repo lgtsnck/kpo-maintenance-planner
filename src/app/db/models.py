@@ -70,9 +70,7 @@ class MaintenanceTaskRow(Base):
         ForeignKey("maintenance_windows.id", ondelete="RESTRICT")
     )
     title: Mapped[str] = mapped_column(Text)
-    engineer_id: Mapped[int | None] = mapped_column(
-        ForeignKey("employees.id", ondelete="RESTRICT")
-    )
+    engineer_id: Mapped[int | None] = mapped_column(ForeignKey("employees.id", ondelete="RESTRICT"))
     status: Mapped[str] = mapped_column(String(24))
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
