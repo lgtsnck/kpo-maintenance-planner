@@ -4,6 +4,7 @@ from app.domain.enums import EmployeeRole
 from app.domain.errors import DomainError
 from app.domain.maintenance import Approval, MaintenanceWindow, StatusHistory
 from app.domain.maintenance_ports import TaskPage, UnitOfWorkFactory
+from app.domain.validation import require_page
 from app.services.maintenance_common import require_role, require_task, required
 
 
@@ -13,8 +14,9 @@ class QueryService:
 
     @staticmethod
     def _validate_page(limit: int, offset: int) -> None:
-        if limit <= 0 or offset < 0:
-            raise DomainError("Размер страницы должен быть положительным, смещение неотрицательным")
+        require_page(
+            limit, offset, "Размер страницы должен быть положительным, смещение неотрицательным"
+        )
 
     def list_tasks(self, employee_id: int, limit: int = 50, offset: int = 0) -> TaskPage:
         self._validate_page(limit, offset)

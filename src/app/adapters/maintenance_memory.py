@@ -7,7 +7,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from typing import Protocol
 
-from app.domain.errors import ConflictError, DomainError, NotFoundError
+from app.domain.errors import ConflictError, NotFoundError
 from app.domain.maintenance import Approval, Employee, ITSystem, MaintenanceWindow, StatusHistory
 from app.domain.maintenance_ports import (
     ApprovalRepository,
@@ -19,6 +19,7 @@ from app.domain.maintenance_ports import (
     WindowRepository,
 )
 from app.domain.task import MaintenanceTask
+from app.domain.validation import require_page
 
 
 class Identified(Protocol):
@@ -112,8 +113,7 @@ class InMemoryTaskRepository(MemoryRepository[MaintenanceTask]):
         self._data.items[task.id] = deepcopy(task)
 
     def list_page(self, limit: int, offset: int, engineer_id: int | None = None) -> TaskPage:
-        if limit <= 0 or offset < 0:
-            raise DomainError("Некорректные параметры пагинации")
+        require_page(limit, offset, "Некорректные параметры пагинации")
         items = [
             task for task in self._all()
             if engineer_id is None or task.engineer_id == engineer_id

@@ -18,3 +18,10 @@ def to_utc(value: datetime) -> datetime:
     if value.utcoffset() is None:
         raise DomainError("Дата и время должны содержать часовой пояс")
     return value.astimezone(UTC)
+
+
+
+def require_page(limit: int, offset: int, message: str) -> None:
+    """Проверяет допустимость параметров пагинации."""
+    if limit <= 0 or offset < 0:
+        raise DomainError(message)
