@@ -27,7 +27,6 @@ class Identified(Protocol):
     def id(self) -> int | None: ...
 
 
-
 @dataclass(slots=True)
 class TableData[T: Identified]:
     items: dict[int, T] = field(default_factory=dict)
@@ -102,8 +101,7 @@ class InMemoryTaskRepository(MemoryRepository[MaintenanceTask]):
     def list_page(self, limit: int, offset: int, engineer_id: int | None = None) -> TaskPage:
         require_page(limit, offset, "Некорректные параметры пагинации")
         items = [
-            task for task in self._all()
-            if engineer_id is None or task.engineer_id == engineer_id
+            task for task in self._all() if engineer_id is None or task.engineer_id == engineer_id
         ]
         return TaskPage(tuple(items[offset : offset + limit]), len(items), limit, offset)
 

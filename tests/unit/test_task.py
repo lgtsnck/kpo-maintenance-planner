@@ -47,8 +47,14 @@ def task_in(status: TaskStatus) -> MaintenanceTask:
 def snapshot(task: MaintenanceTask) -> tuple[object, ...]:
     """Фиксирует наблюдаемые данные до операции, которая должна быть отклонена."""
     return (
-        task.id, task.window_id, task.title, task.engineer_id, task.get_status(),
-        task.started_at, task.finished_at, task.result_description,
+        task.id,
+        task.window_id,
+        task.title,
+        task.engineer_id,
+        task.get_status(),
+        task.started_at,
+        task.finished_at,
+        task.result_description,
     )
 
 

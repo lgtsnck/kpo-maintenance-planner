@@ -1,6 +1,6 @@
 """Проверки базовых сущностей и временных интервалов."""
 
-from dataclasses import replace, FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
@@ -173,8 +173,8 @@ def test_maintenance_windows_different_timezones_overlap() -> None:
     assert window_utc.start_at == window_utc4.start_at
     assert window_utc.end_at == window_utc4.end_at
     assert window_utc.overlaps(window_utc4) is True
-    assert window_utc4.start_at.tzinfo is timezone.utc
-    assert window_utc4.end_at.tzinfo is timezone.utc
+    assert window_utc4.start_at.tzinfo is UTC
+    assert window_utc4.end_at.tzinfo is UTC
 
 
 def test_maintenance_window_naive_end_raises_domain_error() -> None:

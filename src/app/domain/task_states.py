@@ -47,9 +47,7 @@ class MaintenanceTaskState(ABC):
     ) -> None:
         raise self._forbidden("Начало выполнения")
 
-    def finish(
-        self, task: MaintenanceTask, engineer: Employee, completion: TaskCompletion
-    ) -> None:
+    def finish(self, task: MaintenanceTask, engineer: Employee, completion: TaskCompletion) -> None:
         raise self._forbidden("Фиксация результата")
 
 
@@ -110,9 +108,7 @@ class InProgressState(MaintenanceTaskState):
     def get_status(self) -> TaskStatus:
         return TaskStatus.IN_PROGRESS
 
-    def finish(
-        self, task: MaintenanceTask, engineer: Employee, completion: TaskCompletion
-    ) -> None:
+    def finish(self, task: MaintenanceTask, engineer: Employee, completion: TaskCompletion) -> None:
         task._require_assigned_engineer(engineer)
         result = require_text(completion.description, "Описание результата")
         finished_at = to_utc(completion.at)
@@ -129,7 +125,9 @@ class TerminalState(MaintenanceTaskState):
 
     def __init__(self, status: TaskStatus) -> None:
         if not isinstance(status, TaskStatus) or status not in (
-            TaskStatus.REJECTED, TaskStatus.COMPLETED, TaskStatus.FAILED
+            TaskStatus.REJECTED,
+            TaskStatus.COMPLETED,
+            TaskStatus.FAILED,
         ):
             raise DomainError("Статус не является конечным")
         self._status = status

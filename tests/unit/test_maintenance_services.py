@@ -170,7 +170,8 @@ def test_revision_and_execution_record_complete_history(planner: MaintenanceFaca
 
 @pytest.mark.parametrize("decision", [ApprovalDecision.RETURNED, ApprovalDecision.REJECTED])
 def test_negative_decision_requires_reason_and_does_not_create_records(
-    planner: MaintenanceFacade, decision: ApprovalDecision,
+    planner: MaintenanceFacade,
+    decision: ApprovalDecision,
 ) -> None:
     task_id = pending_task(planner)
     with pytest.raises(DomainError):
@@ -228,7 +229,8 @@ def test_execution_failure_and_invalid_finish(planner: MaintenanceFacade) -> Non
 
 
 def test_history_write_failure_rolls_back_approval_and_task(
-    planner: MaintenanceFacade, monkeypatch: pytest.MonkeyPatch,
+    planner: MaintenanceFacade,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     task_id = pending_task(planner)
     before = planner.status_history(COORDINATOR, task_id)
@@ -293,8 +295,10 @@ def test_query_role_and_missing_records(planner: MaintenanceFacade) -> None:
     with pytest.raises(NotFoundError):
         planner.approval_history(COORDINATOR, 999)
 
+
 def test_commit_publish_failure_rolls_back_approval_and_task(
-    planner: MaintenanceFacade, monkeypatch: pytest.MonkeyPatch,
+    planner: MaintenanceFacade,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     task_id = pending_task(planner)
     before = planner.status_history(COORDINATOR, task_id)

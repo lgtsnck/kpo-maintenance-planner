@@ -69,10 +69,9 @@ def test_exit_without_commit_discards_all_changes() -> None:
 
 def test_exception_discards_uncommitted_changes() -> None:
     storage = InMemoryStorage()
-    with pytest.raises(RuntimeError, match="сбой"):
-        with storage.create() as uow:
-            uow.repositories.systems().add(ITSystem("SYS-01", "ERP"))
-            raise RuntimeError("сбой")
+    with pytest.raises(RuntimeError, match="сбой"), storage.create() as uow:
+        uow.repositories.systems().add(ITSystem("SYS-01", "ERP"))
+        raise RuntimeError("сбой")
     with storage.create() as uow:
         assert uow.repositories.systems().by_code("SYS-01") is None
 
@@ -96,9 +95,8 @@ def test_uow_cannot_be_entered_twice_or_committed_outside_context() -> None:
     with pytest.raises(RuntimeError, match="не активна"):
         uow.commit()
     with uow:
-        with pytest.raises(RuntimeError, match="уже открыт"):
-            with uow:
-                pass
+        with pytest.raises(RuntimeError, match="уже открыт"), uow:
+            pass
         uow.commit()
     with uow:
         assert uow.repositories.systems().get(1) is None
@@ -149,9 +147,7 @@ def test_repository_rejects_existing_id_and_missing_saved_task() -> None:
         assert repo.list_page(50, 0).total == 1
         with pytest.raises(NotFoundError):
             repo.save(
-                MaintenanceTask.restore(
-                    id=100, window_id=1, title="Нет", status=TaskStatus.DRAFT
-                )
+                MaintenanceTask.restore(id=100, window_id=1, title="Нет", status=TaskStatus.DRAFT)
             )
         with pytest.raises(DomainError):
             repo.list_page(0, 0)

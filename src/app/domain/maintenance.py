@@ -1,4 +1,5 @@
 """Базовые сущности планирования и учёта технических работ."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

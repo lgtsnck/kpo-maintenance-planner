@@ -20,7 +20,6 @@ def to_utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
-
 def require_page(limit: int, offset: int, message: str) -> None:
     """Проверяет допустимость параметров пагинации."""
     if limit <= 0 or offset < 0:

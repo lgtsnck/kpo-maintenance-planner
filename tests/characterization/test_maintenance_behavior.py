@@ -227,7 +227,7 @@ class TestMaintenanceBehavior(TestCase):
                 result_description=" ",
             )
         with self.assertRaisesRegex(
-                DomainError, "^Описание результата: значение не может быть пустым$"
+            DomainError, "^Описание результата: значение не может быть пустым$"
         ):
             MaintenanceTask.restore(
                 id=1,
@@ -279,8 +279,8 @@ class TestMaintenanceBehavior(TestCase):
         planner.assign_engineer(COORDINATOR, task.id, ENGINEER)
 
         with self.assertRaisesRegex(
-                ConflictError,
-                "^Начало выполнения: операция недопустима в статусе DRAFT$",
+            ConflictError,
+            "^Начало выполнения: операция недопустима в статусе DRAFT$",
         ):
             planner.start(ENGINEER, task.id, at(10))
         assert planner.status_history(COORDINATOR, task.id) == []
